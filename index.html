@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Chợ Cãi Lộn</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Bungee&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wall: #b9d3b4; --wall-low: #7fa98a; --ink: #1d2b2a; --paper: #fffbea;
+  --red: #c8201f; --blue: #14539a; --yellow: #ffd21f; --ground: #8d8a80;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  height: 100dvh; color: var(--ink); font: 400 16px/1.45 'Be Vietnam Pro', system-ui, sans-serif;
+  background: linear-gradient(var(--wall) 0 62%, var(--wall-low) 62% 82%, var(--ground) 82%) fixed;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+h1, h2, .sign { font-family: Bungee, 'Be Vietnam Pro', sans-serif; font-weight: 400; line-height: 1.25; }
+
+.awning {
+  height: 34px;
+  background: repeating-linear-gradient(90deg, var(--c, var(--red)) 0 24px, var(--paper) 24px 48px);
+  -webkit-mask: radial-gradient(circle 12px at 12px 22px, #000 98%, #0000) 0 0/24px 100%, linear-gradient(#000 0 0) 0 0/100% 22px no-repeat;
+  mask: radial-gradient(circle 12px at 12px 22px, #000 98%, #0000) 0 0/24px 100%, linear-gradient(#000 0 0) 0 0/100% 22px no-repeat;
+}
+.blue { --c: var(--blue); }
+
+#lobby { min-height: 100%; display: flex; flex-direction: column; }
+#lobby form { width: min(100% - 32px, 520px); margin: auto; padding: 24px 0; display: grid; gap: 18px; }
+h1 { background: var(--red); color: var(--yellow); font-size: clamp(2.1rem, 11vw, 3.6rem); text-align: center; padding: 14px 10px; border: 5px solid var(--yellow); outline: 4px solid var(--red); }
+#lobby p { text-align: center; }
+label { font-weight: 600; display: grid; gap: 6px; }
+input { width: 100%; padding: 12px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; }
+fieldset { border: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+legend { font-weight: 600; margin-bottom: 6px; }
+.mode { position: relative; background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: 10px; display: block; text-align: center; cursor: pointer; }
+.mode input { position: absolute; opacity: 0; inset: 0; }
+.mode:has(:checked) { background: var(--yellow); }
+.mode:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.stools { display: flex; justify-content: center; gap: 2px; height: 22px; }
+.stools svg { width: 16px; }
+.main { background: var(--blue); color: #fff; padding: 14px; font-size: 1.25rem; border-radius: 4px; }
+.main:hover { background: #0e4281; }
+.main.alt { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); font-size: 1rem; font-weight: 600; }
+#invite { width: min(100% - 32px, 460px); margin: auto; display: grid; gap: 10px; }
+#invited { font-weight: 600; }
+#error { font-weight: 600; background: var(--paper); padding: 10px; border-left: 0; }
+#queue { text-align: center; display: grid; gap: 14px; }
+#queue b { font: 400 3rem/1 Bungee, sans-serif; display: block; }
+
+#match { height: 100%; max-width: 980px; margin: auto; display: flex; flex-direction: column; }
+#stalls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stall h2 { background: var(--c, var(--red)); color: var(--yellow); text-align: center; font-size: clamp(1rem, 4.5vw, 1.5rem); padding: 4px; }
+.people { display: flex; flex-wrap: wrap; justify-content: center; padding-top: 4px; }
+.person { background: none; width: 25%; min-width: 78px; max-width: 120px; padding: 0 2px; text-align: center; font-size: .8rem; line-height: 1.3; }
+.person svg { height: clamp(58px, 11dvh, 104px); display: block; margin: auto; overflow: visible; }
+.person strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person:disabled { cursor: default; color: inherit; }
+.person small { font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.person small.hurry { background: var(--red); color: #fff; padding: 1px 6px; }
+.mouth { transform-box: fill-box; transform-origin: center; }
+.talking .body { animation: rant .14s infinite alternate; }
+.talking .mouth { transform: scaleY(3.2); }
+.muted svg { opacity: .45; }
+.out .body { display: none; }
+.out .stool { transform: rotate(98deg); transform-box: fill-box; transform-origin: 80% 90%; }
+@keyframes rant { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-5px) rotate(3deg); } }
+
+#log { flex: 1; min-height: 60px; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: #fffbeacc; margin-top: 6px; }
+#log > :first-child { margin-top: auto; }
+.msg { max-width: 80%; align-self: flex-start; background: var(--red); color: #fff; padding: 7px 12px; border-radius: 14px 14px 14px 2px; overflow-wrap: anywhere; }
+.msg.t1 { align-self: flex-end; background: var(--blue); border-radius: 14px 14px 2px 14px; }
+.msg b { display: block; font-size: .8rem; }
+.note { align-self: center; text-align: center; font-weight: 600; font-size: .9rem; }
+
+#crowd { height: 30px; display: flex; justify-content: space-evenly; overflow: hidden; background: #fffbeacc; }
+#crowd i { width: 26px; height: 40px; border-radius: 13px 13px 0 0; background: var(--ink); margin-top: 10px; transition: margin .15s; }
+#crowd i:nth-child(3n) { margin-top: 5px; height: 46px; }
+#crowd.wow i:nth-child(odd) { margin-top: 0; }
+
+#bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px max(10px, env(safe-area-inset-bottom)); background: var(--ink); }
+#bar form { flex: 1 1 260px; display: flex; gap: 8px; }
+#bar button { padding: 10px 14px; border-radius: 4px; font-weight: 600; background: var(--paper); white-space: nowrap; }
+#bar button:disabled { opacity: .5; cursor: default; }
+#bar :focus-visible { outline-color: var(--yellow); }
+#mic[aria-pressed=true] { background: var(--yellow) !important; }
+#giveup { background: var(--red) !important; color: #fff; margin-left: auto; }
+
+dialog { margin: auto; width: min(100% - 32px, 460px); border: 5px solid var(--yellow); background: var(--red); color: #fff; text-align: center; padding: 26px 20px; }
+dialog::backdrop { background: #1d2b2acc; }
+dialog h2 { color: var(--yellow); font-size: clamp(1.7rem, 8vw, 2.5rem); }
+dialog p { margin: 10px 0 20px; }
+dialog button { background: var(--yellow); color: var(--ink); font-weight: 800; padding: 12px 20px; border-radius: 4px; margin: 4px; }
+dialog :focus-visible { outline-color: #fff; }
+@media (prefers-reduced-motion: reduce) { .talking .body { animation: none; } #crowd i { transition: none; } }
+</style>
+</head>
+<body>
+
+<main id="lobby">
+  <div class="awning"></div>
+  <form id="join">
+    <h1>Chợ Cãi Lộn</h1>
+    <p>Chửi bằng tay hoặc bằng miệng. Ai dọn hàng trước là thua, im 60 giây cũng thua.</p>
+    <label>Tên ngoài chợ
+      <input id="name" maxlength="16" placeholder="Bà Tám đầu hẻm" autocomplete="off" required>
+    </label>
+    <fieldset id="modes"><legend>Kéo mấy người ra cãi?</legend></fieldset>
+    <p id="invited" hidden></p>
+    <button class="main sign" id="enter">Vô chợ</button>
+    <button class="main alt" id="create" value="create">Tạo phòng rủ bạn bè</button>
+    <p id="error" role="alert" hidden></p>
+    <p>Dành cho người từ 18 tuổi. Người lạ nói gì cũng được, chịu không nổi thì bấm vào mặt họ để bịt tai.</p>
+  </form>
+</main>
+
+<main id="queue" hidden>
+  <div class="awning"></div>
+  <p role="status">Đang gom người <b id="count"></b></p>
+  <div id="invite" hidden>
+    <label>Gửi link này cho bạn bè, đủ người là vào trận
+      <input id="link" readonly></label>
+    <button class="main" id="share">Gửi link</button>
+  </div>
+  <p><button class="main alt" id="cancel">Thôi, đi về</button></p>
+</main>
+
+<main id="match" hidden>
+  <section id="stalls">
+    <div class="stall"><div class="awning"></div><h2>Sạp Đỏ</h2><div class="people"></div></div>
+    <div class="stall blue"><div class="awning"></div><h2>Sạp Xanh</h2><div class="people"></div></div>
+  </section>
+  <div id="log" role="log" tabindex="0" aria-label="Lời qua tiếng lại"></div>
+  <div id="crowd" aria-hidden="true"></div>
+  <div id="bar">
+    <form id="chat">
+      <input id="text" maxlength="300" placeholder="Chửi gì đi…" aria-label="Tin nhắn" autocomplete="off">
+      <button>Chửi</button>
+    </form>
+    <button id="mic" aria-pressed="false">Bật mic</button>
+    <button id="giveup">Dọn hàng</button>
+  </div>
+</main>
+
+<dialog id="confirm"><h2>Chịu thua hả?</h2><p>Dọn hàng là đầu hàng, không nói lại được nữa.</p>
+  <button id="stay" autofocus>Cãi tiếp</button><button id="yes">Dọn hàng</button></dialog>
+<dialog id="result"><h2></h2><p></p><button id="again" autofocus>Cãi trận nữa</button><button id="home">Đi về</button></dialog>
+
+<template id="person">
+  <button class="person" type="button">
+    <svg viewBox="0 0 80 110" aria-hidden="true">
+      <g class="stool"><path d="M20 78h40l5 32h-9l-3-20H27l-3 20h-9z" fill="var(--c, var(--red))"/><path d="M17 74h46v8H17z" fill="var(--c, var(--red))" stroke="#0003"/></g>
+      <g class="body">
+        <path class="shirt" d="M22 76c-2-24 4-32 18-32s20 8 18 32z"/>
+        <circle cx="40" cy="33" r="14" fill="#e3a873"/>
+        <path d="M31 29l6 3M49 29l-6 3" stroke="#1d2b2a" stroke-width="2.5"/>
+        <circle cx="35" cy="34" r="1.8"/><circle cx="45" cy="34" r="1.8"/>
+        <ellipse class="mouth" cx="40" cy="41" rx="4" ry="1.3" fill="#6b1414"/>
+        <path d="M40 4L66 27Q40 19 14 27z" fill="#ecd9a0" stroke="#a88a46" stroke-width="1.5"/>
+      </g>
+    </svg>
+    <strong></strong><small></small>
+  </button>
+</template>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SHIRTS = ['#7b3f8c', '#e08a1e', '#2f7d4f', '#d65a7f', '#4a5a6a', '#a8552a', '#1f8a8a', '#85782a'];
+const TEAMS = ['Sạp Đỏ', 'Sạp Xanh'];
+const RATE = 16000;
+// Link mời có dạng /?size=2&room=k3f9x2
+const invite = new URLSearchParams(location.search);
+let room = /^[1-4]$/.test(invite.get('size')) ? invite.get('room') ?? '' : '';
+let ws, me, players = [], silenceMs, over, sentAt = 0;
+
+for (let n = 1; n <= 4; n++) {
+  const stool = (c) => `<svg viewBox="0 0 20 22"><path d="M2 2h16v4l2 15h-5l-1-9H6l-1 9H0L2 6z" fill="var(--${c})"/></svg>`;
+  $('modes').insertAdjacentHTML('beforeend',
+    `<label class="mode"><input type="radio" name="size" value="${n}" ${n === 1 ? 'checked' : ''}>
+     <span class="sign">${n} vs ${n}</span><span class="stools" aria-hidden="true">${stool('red').repeat(n)}&nbsp;${stool('blue').repeat(n)}</span></label>`);
+}
+if (room) document.querySelector(`[name=size][value="${invite.get('size')}"]`).checked = true;
+$('crowd').innerHTML = '<i></i>'.repeat(14);
+
+function show(id) { for (const s of ['lobby', 'queue', 'match']) $(s).hidden = s !== id; }
+
+function goHome(error) {
+  const old = ws;
+  ws = null;
+  old?.close();
+  stopMic();
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  $('error').hidden = !error;
+  $('error').textContent = error ?? '';
+  showLobby();
+}
+
+function showLobby() {
+  $('modes').hidden = $('create').hidden = !!room;
+  $('invited').hidden = !room;
+  const n = new FormData($('join')).get('size');
+  $('invited').textContent = `Bạn được rủ vô phòng riêng ${n} vs ${n}`;
+  $('enter').textContent = room ? 'Vô phòng' : 'Vô chợ';
+  show('lobby');
+}
+
+function leaveRoom() {
+  room = '';
+  history.replaceState(null, '', '/');
+  goHome();
+}
+
+function join() {
+  goHome();
+  // Trình duyệt chỉ cho phát tiếng nếu AudioContext được mở lúc người dùng bấm nút
+  audio ??= new AudioContext();
+  audio.resume();
+  const size = new FormData($('join')).get('size');
+  const query = new URLSearchParams({ size, room, name: $('name').value });
+  if (room) history.replaceState(null, '', `/?size=${size}&room=${room}`);
+  $('invite').hidden = !room;
+  $('link').value = location.href;
+  $('share').textContent = 'Gửi link';
+  const sock = ws = new WebSocket(`${location.origin.replace('http', 'ws')}/?${query}`);
+  sock.binaryType = 'arraybuffer';
+  sock.onmessage = ({ data }) => {
+    if (sock !== ws) return;
+    if (data instanceof ArrayBuffer) return hear(data);
+    const msg = JSON.parse(data);
+    on[msg.type](msg);
+  };
+  sock.onclose = () => {
+    if (sock !== ws) return;
+    if (over) stopMic();
+    else goHome('Rớt mạng rồi. Bấm Vô chợ để vào lại.');
+  };
+  over = false;
+  $('count').textContent = '…';
+  show('queue');
+}
+
+const on = {
+  queue({ waiting, need }) { $('count').textContent = `${waiting}/${need}`; },
+  start(msg) {
+    me = msg.you;
+    silenceMs = msg.silenceMs;
+    $('log').textContent = '';
+    document.querySelectorAll('.people').forEach((el) => { el.textContent = ''; });
+    players = msg.players.map((p) => {
+      const el = $('person').content.firstElementChild.cloneNode(true);
+      el.querySelector('.shirt').style.fill = SHIRTS[p.id];
+      el.querySelector('strong').textContent = p.id === me ? 'Bạn' : p.name;
+      el.disabled = p.id === me;
+      el.ariaPressed = 'false';
+      el.title = p.id === me ? '' : `Bịt tai với ${p.name}`;
+      document.querySelectorAll('.people')[p.team].append(el);
+      const player = { ...p, el, spokeAt: performance.now(), playAt: 0 };
+      el.onclick = () => {
+        player.muted = !player.muted;
+        el.ariaPressed = player.muted;
+        el.classList.toggle('muted', player.muted);
+        tick();
+      };
+      return player;
+    });
+    setPlaying(true);
+    show('match');
+    note(`Bạn ở ${TEAMS[players[me].team]}. Chửi trước đi!`);
+    tick();
+    $('text').focus();
+  },
+  chat({ id, text }) {
+    const p = players[id];
+    spoke(p, 700);
+    if (p.muted) return;
+    const el = document.createElement('div');
+    el.className = `msg t${p.team}`;
+    const name = document.createElement('b');
+    name.textContent = p.name;
+    el.append(name, text);
+    addLog(el);
+  },
+  out({ id, reason }) {
+    const p = players[id];
+    p.out = true;
+    p.el.classList.add('out');
+    note({ surrender: `${p.name} dọn hàng, chịu thua!`, silent: `${p.name} cứng họng quá lâu, bị đuổi khỏi chợ!`, left: `${p.name} bỏ chạy!` }[reason]);
+    tick();
+    if (id === me) { setPlaying(false); stopMic(); $('confirm').close(); }
+  },
+  end({ winner }) {
+    over = true;
+    setPlaying(false);
+    stopMic();
+    $('confirm').close();
+    const won = players[me].team === winner;
+    $('result').querySelector('h2').textContent = won ? 'Thắng rồi!' : 'Dẹp tiệm!';
+    $('result').querySelector('p').textContent = `${TEAMS[winner]} trụ lại, ${TEAMS[1 - winner]} hết người cãi.`;
+    $('result').showModal();
+  },
+};
+
+function setPlaying(playing) {
+  for (const el of $('bar').querySelectorAll('input, form button, #mic')) el.disabled = !playing;
+  // Bị loại rồi vẫn được ngồi xem, nút này thành nút đi về
+  $('giveup').textContent = playing ? 'Dọn hàng' : 'Đi về';
+}
+
+function addLog(el) {
+  const log = $('log');
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+  log.append(el);
+  if (log.childElementCount > 200) log.firstElementChild.remove();
+  if (atBottom) log.scrollTop = log.scrollHeight;
+}
+function note(text) {
+  const el = document.createElement('div');
+  el.className = 'note';
+  el.textContent = text;
+  addLog(el);
+}
+
+function spoke(p, ms) {
+  p.spokeAt = performance.now();
+  p.el.classList.toggle('talking', !p.muted);
+  $('crowd').classList.add('wow');
+  clearTimeout(p.quiet);
+  p.quiet = setTimeout(() => { p.el.classList.remove('talking'); $('crowd').classList.remove('wow'); }, ms);
+}
+
+function tick() {
+  if ($('match').hidden || over) return;
+  for (const p of players) {
+    const left = Math.max(0, Math.ceil((silenceMs - performance.now() + p.spokeAt) / 1000));
+    const label = p.el.querySelector('small');
+    const hurry = !p.out && left <= 20;
+    label.textContent = p.out ? 'Đã dọn' : hurry ? `Còn ${left}s` : p.muted ? 'Đã bịt tai' : `${left}s`;
+    label.classList.toggle('hurry', hurry);
+  }
+}
+setInterval(tick, 500);
+
+// ---- Tiếng: mic -> PCM 16 kHz -> server -> loa ----
+let audio, mic, micTry = 0;
+const WORKLET = `registerProcessor('mic', class extends AudioWorkletProcessor {
+  buf = new Int16Array(1024); n = 0; sum = 0; count = 0; pos = 0; hold = 0;
+  process([[input]]) {
+    if (!input) return true;
+    const ratio = sampleRate / ${RATE};
+    for (const s of input) {
+      this.sum += s; this.count++; this.pos++;
+      if (this.pos < ratio) continue;
+      const v = Math.max(-1, Math.min(1, this.sum / this.count)) * 32767;
+      this.sum = this.count = 0;
+      for (; this.pos >= ratio; this.pos -= ratio) {
+        this.buf[this.n++] = v;
+        if (this.n === 1024) this.flush();
+      }
+    }
+    return true;
+  }
+  flush() {
+    this.n = 0;
+    let energy = 0;
+    for (const v of this.buf) energy += v * v;
+    // Dưới ngưỡng là im lặng; giữ thêm vài gói để không cụt đuôi câu
+    this.hold = Math.sqrt(energy / 1024) > 400 ? 6 : this.hold - 1;
+    if (this.hold > 0) this.port.postMessage(this.buf.slice().buffer);
+  }
+});`;
+
+async function startMic() {
+  const attempt = ++micTry;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (!startMic.loaded) {
+      await audio.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })));
+      startMic.loaded = true;
+    }
+  } catch {
+    stream?.getTracks().forEach((t) => t.stop());
+    if (attempt === micTry) note('Không mở được mic. Cho phép mic trong trình duyệt, và trang phải chạy bằng https.');
+    return;
+  }
+  if (attempt !== micTry) return stream.getTracks().forEach((t) => t.stop()); // trận đã xong lúc đang xin quyền
+  const source = audio.createMediaStreamSource(stream);
+  const node = new AudioWorkletNode(audio, 'mic', { numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' });
+  node.port.onmessage = ({ data }) => {
+    if (mic?.node !== node || ws?.readyState !== 1 || ws.bufferedAmount > 64000) return;
+    ws.send(data);
+    spoke(players[me], 200);
+  };
+  source.connect(node);
+  mic = { stream, source, node };
+  $('mic').ariaPressed = 'true';
+  $('mic').textContent = 'Tắt mic';
+}
+
+function stopMic() {
+  micTry++;
+  mic?.stream.getTracks().forEach((t) => t.stop());
+  mic?.source.disconnect();
+  mic = null;
+  $('mic').ariaPressed = 'false';
+  $('mic').textContent = 'Bật mic';
+}
+
+function hear(data) {
+  const p = players[new Uint8Array(data)[0]];
+  spoke(p, 200);
+  if (p.muted) return;
+  const pcm = new Int16Array(data.slice(1));
+  const buffer = audio.createBuffer(1, pcm.length, RATE);
+  buffer.getChannelData(0).set(Float32Array.from(pcm, (v) => v / 32768));
+  if (p.playAt < audio.currentTime) p.playAt = audio.currentTime + 0.1;
+  if (p.playAt > audio.currentTime + 0.6) return; // trễ quá thì bỏ gói để bắt kịp
+  const src = audio.createBufferSource();
+  src.buffer = buffer;
+  src.connect(audio.destination);
+  src.start(p.playAt);
+  p.playAt += buffer.duration;
+}
+
+$('join').onsubmit = (e) => { e.preventDefault(); localStorage.name = $('name').value;
+  if (e.submitter?.value === 'create') room = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');
+  join();
+};
+$('share').onclick = async () => {
+  try {
+    if (navigator.share) await navigator.share({ title: 'Chợ Cãi Lộn', text: 'Vô đây cãi lộn với tao', url: $('link').value });
+    else { await navigator.clipboard.writeText($('link').value); $('share').textContent = 'Đã chép link'; }
+  } catch { $('link').select(); } // bị chặn thì bôi đen sẵn để tự chép
+};
+$('name').value = localStorage.name ?? '';
+$('cancel').onclick = $('home').onclick = leaveRoom;
+showLobby();
+$('again').onclick = join;
+$('result').oncancel = (e) => e.preventDefault();
+$('mic').onclick = () => (mic ? stopMic() : startMic());
+$('chat').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('text').value.trim();
+  if (!text || performance.now() - sentAt < 500) return; // server chặn dưới 300 ms, giữ chữ lại để bấm tiếp
+  sentAt = performance.now();
+  ws.send(JSON.stringify({ type: 'chat', text }));
+  $('text').value = '';
+};
+$('giveup').onclick = () => (players[me].out || over ? leaveRoom() : $('confirm').showModal());
+$('stay').onclick = () => $('confirm').close();
+$('yes').onclick = () => { $('confirm').close(); ws.send(JSON.stringify({ type: 'surrender' })); };
+</script>
+</body>
+</html>
